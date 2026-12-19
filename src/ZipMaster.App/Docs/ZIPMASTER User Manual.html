@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZIPMASTER User Manual</title><style>
+:root { --accent:#5B4CF0; --text:#1B1D26; --muted:#5D6170; --line:#E3E5EC; --bg:#F3F4F8; --card:#fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --accent:#AFA6FF; --text:#F2F3F7; --muted:#B5B8C4; --line:#2F313A; --bg:#17181D; --card:#22232A; }
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+       font: 15px/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+header { background: linear-gradient(135deg,#4F6BFF,#7C3AED); color:#fff; padding:28px 0; }
+header .wrap { display:flex; align-items:center; gap:18px; }
+header img { width:56px; height:56px; border-radius:14px; background:rgba(255,255,255,.15); padding:4px; }
+header h1 { margin:0; font-size:28px; }
+header p { margin:2px 0 0; opacity:.9; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+main { background:var(--card); border:1px solid var(--line); border-radius:12px; padding: 8px 36px 32px; margin: 24px auto 48px; }
+h1 { font-size: 28px; } h2 { margin-top: 36px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 21px; }
+h3 { font-size: 17px; margin-top: 24px; }
+a { color: var(--accent); }
+table { border-collapse: collapse; width: 100%; margin: 12px 0 18px; font-size: 14px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 13px; }
+code { background: rgba(91,76,240,.08); padding: 1px 6px; border-radius: 4px; font-family: "Cascadia Code", Consolas, monospace; font-size: 13px; }
+blockquote { margin: 16px 0; padding: 10px 16px; border-left: 4px solid var(--accent); background: rgba(91,76,240,.06); border-radius: 0 8px 8px 0; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 24px 0; }
+</style></head>
+<body><header><div class="wrap"><img alt="" src="data:image/png;base64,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"><div><h1>ZIPMASTER User Manual</h1>
+<p>Version 1.0.0 · ZIPMASTER Software</p></div></div></header>
+<div class="wrap"><main><p>ZIPMASTER creates, opens, extracts and manages archives on Windows 10 and Windows 11. It works with ZIP, RAR, 7Z, TAR, GZ, BZ2 and XZ files. It protects ZIP archives with AES-256 encryption and blocks unsafe archive contents automatically.</p>
+<hr />
+<h2>1. Getting started</h2>
+<p>Start ZIPMASTER from the Start menu or the desktop shortcut. The <strong>dashboard</strong> shows:</p>
+<ul>
+<li><strong>Four main actions:</strong> Create New Archive, Extract Archive, Compress Files and Open Archive.</li>
+<li><strong>Statistics:</strong> archives created and extracted, files processed and the total space you have saved.</li>
+<li><strong>Recent archives</strong> and <strong>recently extracted</strong> folders. Click an entry to open it.</li>
+<li><strong>Quick settings:</strong> your default compression level, theme and how existing files are handled.</li>
+</ul>
+<p>The <strong>sidebar</strong> on the left takes you to every page: Home, Create Archive, Compress Files, Extract Archive, Open Archive, Recent Files, Compression History, Settings, Help and About ZIPMASTER. The sun/moon button at the bottom switches between the light and dark themes.</p>
+<blockquote>
+<p><strong>Tip:</strong> Drag files or an archive onto the ZIPMASTER window. A single archive opens in the archive browser; anything else goes to <strong>Create Archive</strong>.</p>
+</blockquote>
+<hr />
+<h2>2. Creating an archive</h2>
+<ol>
+<li>Open <strong>Create Archive</strong> (or press <strong>Ctrl + N</strong>).</li>
+<li>Add content with <strong>Add files</strong>, <strong>Add folder</strong>, or by dragging files and folders into the list. Any file type works: documents, spreadsheets, presentations, PDFs, photos, videos, music, programs and more.</li>
+<li>Choose the <strong>archive name</strong> and the <strong>Save to</strong> folder.</li>
+<li>Pick the <strong>format</strong>:
+   - <strong>ZIP</strong>: opens everywhere and supports passwords. This is the recommended format.
+   - <strong>TAR.GZ</strong>: common on Linux and macOS.
+   - <strong>TAR</strong>: packages files without compression.</li>
+<li>Choose the <strong>compression level</strong>:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Store</td>
+<td>Packages files without compressing them. Fastest.</td>
+</tr>
+<tr>
+<td>Fastest</td>
+<td>Light compression, very quick.</td>
+</tr>
+<tr>
+<td>Fast</td>
+<td>Good compression, quick.</td>
+</tr>
+<tr>
+<td>Normal</td>
+<td>Balanced. Recommended for most files.</td>
+</tr>
+<tr>
+<td>Maximum</td>
+<td>Smallest archive, slowest.</td>
+</tr>
+</tbody>
+</table>
+<ol start="6">
+<li>Keep <strong>Preserve folder structure</strong> switched on to keep sub-folders. Switched off, every file is stored at the top level of the archive.</li>
+<li>Optional: turn on <strong>Protect with password</strong> (see section 6).</li>
+<li>Click <strong>Create Archive</strong>. A progress window shows the current file, the number of completed files, sizes, elapsed time, estimated time remaining and speed. You can <strong>Cancel</strong> at any time.</li>
+</ol>
+<p>When the archive is finished, the progress window shows the original size, compressed size, space saved, compression percentage, compression ratio and processing time.</p>
+<p><strong>Your original files are never changed.</strong> ZIPMASTER only reads them. The archive is written to a temporary file first and renamed only after it is complete. A cancelled or failed operation never leaves a broken archive behind.</p>
+<h3>Adding to or updating an existing ZIP archive</h3>
+<p>On the Create Archive page, switch on <strong>Add to an existing ZIP archive</strong>, choose the archive, and pick a mode:</p>
+<ul>
+<li><strong>Add and replace files</strong>: adds everything. Files with the same name are replaced.</li>
+<li><strong>Update (newer files only)</strong>: adds new files and replaces files only when your copy is newer.</li>
+</ul>
+<p>You can also add files from the archive browser (section 5).</p>
+<hr />
+<h2>3. Compress Files (with a savings report)</h2>
+<p><strong>Compress Files</strong> is the quickest way to shrink files and see exactly how much space you save.</p>
+<ul>
+<li>Before you start, the <strong>Expected compression</strong> column shows how well each file will compress (High, Medium or Low).</li>
+<li>Some files are <strong>already compressed</strong> internally: JPG, PNG, MP4, MP3, DOCX, XLSX, PPTX, PDF and ZIP files. ZIPMASTER packages them safely without changing them, but the archive will be only slightly smaller (typically 0–5%). The page tells you when this applies.</li>
+<li>After compressing, the report shows the original size, compressed size, space saved, compression percentage, ratio and time, plus a per-file table.</li>
+</ul>
+<p>The archive is saved next to your files, or in another folder you choose. It gets the file's name, or the folder name when several items are compressed. An existing archive is never overwritten. ZIPMASTER uses a new name such as <code>Report (2).zip</code>.</p>
+<hr />
+<h2>4. Extracting archives</h2>
+<ol>
+<li>Open <strong>Extract Archive</strong> (or press <strong>Ctrl + E</strong>) and choose an archive, or drop one onto the page.</li>
+<li>ZIPMASTER shows the archive's format, number of files and folders, and sizes.</li>
+<li>Choose the destination:
+   - <strong>Extract to a new folder</strong> named after the archive (recommended).
+   - <strong>Extract here</strong>: the folder that contains the archive.
+   - <strong>Extract to another folder</strong> of your choice.</li>
+<li>Choose what happens <strong>if a file already exists</strong>:
+   - <strong>Ask me each time</strong>: you choose Replace, Skip or Keep both for each file. You can also apply your answer to all remaining files.
+   - <strong>Replace existing files</strong>
+   - <strong>Skip existing files</strong>
+   - <strong>Keep both</strong>: the new file is saved as <code>name (2).ext</code>.</li>
+<li>For password-protected archives, enter the password.</li>
+<li>Click <strong>Extract</strong>.</li>
+</ol>
+<p>Every extracted file is verified against the checksum (CRC-32) stored in the archive. Files are written under a temporary name and renamed only after they pass the check. ZIPMASTER <strong>never opens or runs extracted files</strong>. The optional setting "Open the destination folder after extraction" only opens the folder in File Explorer.</p>
+<hr />
+<h2>5. The archive browser (Open Archive)</h2>
+<p>Open an archive with <strong>Open Archive</strong> (or <strong>Ctrl + O</strong>), from <strong>Recent Files</strong>, by double-clicking an associated archive, or with <strong>Open with ZIPMASTER</strong> in File Explorer.</p>
+<table>
+<thead>
+<tr>
+<th>You want to…</th>
+<th>Do this</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Open a folder</td>
+<td>Double-click it or press <strong>Enter</strong></td>
+</tr>
+<tr>
+<td>Go up one level</td>
+<td><strong>Backspace</strong> or the ↑ button. Use the path bar to jump to any level.</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Type in <strong>Search in archive</strong> (or press <strong>Ctrl + F</strong>). Results come from the whole archive.</td>
+</tr>
+<tr>
+<td>Sort</td>
+<td>Click a column header, or use <strong>Sort by</strong> and the direction button. Folders stay on top.</td>
+</tr>
+<tr>
+<td>Select everything</td>
+<td><strong>Select all</strong> or <strong>Ctrl + A</strong></td>
+</tr>
+<tr>
+<td>Extract</td>
+<td><strong>Extract all</strong> or <strong>Extract selected</strong>. Selected items keep their paths relative to the current folder.</td>
+</tr>
+<tr>
+<td>Add files or folders</td>
+<td><strong>Add files</strong> / <strong>Add folder</strong>, or drag them onto the browser. They go into the current folder.</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Select items and click <strong>Delete</strong> (or press <strong>Delete</strong>).</td>
+</tr>
+<tr>
+<td>Rename</td>
+<td>Select one item and click <strong>Rename</strong> (or press <strong>F2</strong>).</td>
+</tr>
+<tr>
+<td>Check for damage</td>
+<td><strong>Test</strong> decompresses everything in memory and verifies every checksum. Nothing is written to disk.</td>
+</tr>
+</tbody>
+</table>
+<p>The columns show the name, type, original size, compressed size, space saved and date modified. A lock icon marks encrypted files.</p>
+<p><strong>Editing (add, delete, rename) is available for ZIP archives.</strong> RAR, 7Z and TAR archives are read-only in ZIPMASTER: you can browse, search, extract and test them.</p>
+<hr />
+<h2>6. Passwords and encryption</h2>
+<p>When creating a ZIP archive, switch on <strong>Protect with password</strong>, then enter and confirm the password. Choose the encryption method:</p>
+<ul>
+<li><strong>AES-256 (recommended):</strong> strong encryption. Opens in ZIPMASTER, 7-Zip, WinRAR, WinZip and most modern tools. <em>Windows Explorer's built-in ZIP viewer cannot open AES archives.</em></li>
+<li><strong>ZipCrypto (legacy):</strong> weak, but opens almost everywhere, including Windows Explorer. Use it only when the recipient has no other tool.</li>
+</ul>
+<p>Important:</p>
+<ul>
+<li>ZIP encryption protects the <strong>contents</strong> of files. File <strong>names</strong> remain visible in every ZIP archive.</li>
+<li>There is no way to recover a forgotten password. Keep it safe.</li>
+<li>When you add files to an encrypted archive, the new files are encrypted with the same password. Renaming entries re-encrypts them with AES-256.</li>
+<li>ZIPMASTER extracts password-protected ZIP (AES and ZipCrypto), 7Z and RAR archives. If the password is wrong, ZIPMASTER tells you, and no partial files are left behind.</li>
+</ul>
+<hr />
+<h2>7. Windows File Explorer integration</h2>
+<p>When you install ZIPMASTER with the "right-click menu" option, or enable it in <strong>Settings → Windows Explorer integration</strong>, right-clicking files and folders shows a <strong>ZIPMASTER</strong> submenu:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add to ZIP (same name)</td>
+<td>Creates <code>name.zip</code> next to the item at once. With several items selected, they all go into one archive named after the folder.</td>
+</tr>
+<tr>
+<td>Compress with ZIPMASTER…</td>
+<td>Opens Compress Files with the selection.</td>
+</tr>
+<tr>
+<td>Create ZIP Archive…</td>
+<td>Opens Create Archive with the selection, so you can choose all the options.</td>
+</tr>
+<tr>
+<td>Extract Here</td>
+<td>Extracts the archive into its own folder (archives only).</td>
+</tr>
+<tr>
+<td>Extract to New Folder</td>
+<td>Extracts into a new folder named after the archive (archives only).</td>
+</tr>
+<tr>
+<td>Open with ZIPMASTER</td>
+<td>Opens the archive browser (archives only).</td>
+</tr>
+<tr>
+<td>Test Archive</td>
+<td>Checks the archive for damage (archives only).</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Windows 11:</strong> classic menu commands appear under <strong>Show more options</strong> (or press <strong>Shift + F10</strong>).</p>
+<p>The installer also adds <strong>Send to → ZIPMASTER - Add to ZIP</strong>. It is handy for very large selections.</p>
+<h3>Opening archives by double-click</h3>
+<p>During setup, tick <strong>Open archive files … with ZIPMASTER</strong>, or use <strong>Settings → Also open .zip, .rar, … files with ZIPMASTER</strong>. Windows may keep its own choice for some file types. In that case, open <strong>Settings → Apps → Default apps</strong>, find ZIPMASTER, and choose it for <code>.zip</code>. ZIPMASTER never changes associations without your consent. Uninstalling restores the previous associations.</p>
+<hr />
+<h2>8. Settings</h2>
+<p>All settings are saved automatically in <code>%AppData%\ZIPMASTER\settings.json</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Theme</td>
+<td>Light (default), Dark, or follow Windows</td>
+</tr>
+<tr>
+<td>Show splash screen</td>
+<td>Splash screen at start-up</td>
+</tr>
+<tr>
+<td>Default compression level / format / encryption</td>
+<td>Used for new archives and for "Add to ZIP"</td>
+</tr>
+<tr>
+<td>Default location for new archives</td>
+<td>Empty = next to the files</td>
+</tr>
+<tr>
+<td>Preserve folder structure by default</td>
+<td></td>
+</tr>
+<tr>
+<td>Default extraction location</td>
+<td>Empty = next to the archive</td>
+</tr>
+<tr>
+<td>When a file already exists</td>
+<td>Ask, Replace, Skip or Keep both</td>
+</tr>
+<tr>
+<td>Confirm before overwriting</td>
+<td>Asks before replacing existing files or archives</td>
+</tr>
+<tr>
+<td>Open the destination folder after extraction</td>
+<td>Opens File Explorer only. Files are never run.</td>
+</tr>
+<tr>
+<td>Remember recent archives</td>
+<td>Turn off for more privacy</td>
+</tr>
+<tr>
+<td>Clear application history</td>
+<td>Removes recent lists, history and statistics</td>
+</tr>
+<tr>
+<td>Windows Explorer integration</td>
+<td>Turn the right-click menu on or off for your account</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>Location of log files for troubleshooting</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Restore defaults</strong> resets every setting.</p>
+<hr />
+<h2>9. Recent Files and Compression History</h2>
+<ul>
+<li><strong>Recent Files</strong> lists recently used archives (open, extract, show in folder, remove from list) and the folders you extracted to.</li>
+<li><strong>Compression History</strong> lists every operation with its date, operation, archive, number of files, original and compressed size, saving, duration and result. Double-click an entry to show the archive in File Explorer. The totals at the top show your overall savings.</li>
+</ul>
+<hr />
+<h2>10. Supported formats</h2>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Open</th>
+<th>Extract</th>
+<th>Create</th>
+<th>Edit</th>
+<th>Passwords</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ZIP / ZIPX</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+<td>AES-256, ZipCrypto (create and extract)</td>
+</tr>
+<tr>
+<td>RAR 4 / RAR 5</td>
+<td>✔</td>
+<td>✔</td>
+<td>—</td>
+<td>—</td>
+<td>extract</td>
+</tr>
+<tr>
+<td>7Z</td>
+<td>✔</td>
+<td>✔</td>
+<td>—</td>
+<td>—</td>
+<td>extract (including encrypted file lists)</td>
+</tr>
+<tr>
+<td>TAR</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>TAR.GZ / TGZ</td>
+<td>✔</td>
+<td>✔</td>
+<td>✔</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>TAR.BZ2 / TAR.XZ</td>
+<td>✔</td>
+<td>✔</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>GZ / BZ2 / XZ (single file)</td>
+<td>✔</td>
+<td>✔</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why can't ZIPMASTER create RAR files?</strong> RAR is a proprietary format. Only RARLAB (the makers of WinRAR) may create RAR archives, and no open-source library offers RAR creation. ZIPMASTER extracts RAR archives with the open-source SharpCompress library. For maximum compatibility, ZIP is the best choice for sharing.</p>
+<hr />
+<h2>11. Safety features</h2>
+<ul>
+<li><strong>Zip Slip protection:</strong> entries such as <code>../../Windows/file</code> or <code>C:\Windows\file</code> are blocked and reported. Nothing is ever written outside the destination folder you chose.</li>
+<li><strong>Links are never extracted:</strong> symbolic and hard links inside TAR archives are skipped.</li>
+<li><strong>Unsafe names are fixed:</strong> names Windows cannot store (for example <code>CON</code>, <code>a:b</code>, or names ending with a dot) are renamed safely.</li>
+<li><strong>Checksums:</strong> every extracted file is verified. Damaged files are reported and removed.</li>
+<li><strong>No overwriting by surprise:</strong> existing files are only replaced if you choose to.</li>
+<li><strong>Atomic writes:</strong> archives are written to a temporary file and moved into place only when complete. When you edit an archive, the original stays untouched until the new version is finished.</li>
+<li><strong>Locked files:</strong> files open in another program (for example an open Excel workbook) are skipped with a clear message. The rest of the operation continues.</li>
+<li><strong>Disk space:</strong> ZIPMASTER checks free space before extracting and stops cleanly if the disk fills up.</li>
+<li><strong>Nothing runs automatically:</strong> extracted files are never opened or executed.</li>
+</ul>
+<hr />
+<h2>12. Keyboard shortcuts</h2>
+<table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl + N</td>
+<td>Create Archive</td>
+</tr>
+<tr>
+<td>Ctrl + O</td>
+<td>Open Archive</td>
+</tr>
+<tr>
+<td>Ctrl + E</td>
+<td>Extract Archive</td>
+</tr>
+<tr>
+<td>Ctrl + ,</td>
+<td>Settings</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Help</td>
+</tr>
+<tr>
+<td>Ctrl + A</td>
+<td>Select all (archive browser)</td>
+</tr>
+<tr>
+<td>Enter / Backspace</td>
+<td>Open folder / go up (archive browser)</td>
+</tr>
+<tr>
+<td>Delete / F2</td>
+<td>Delete / rename (ZIP archives)</td>
+</tr>
+<tr>
+<td>Ctrl + F</td>
+<td>Search in the archive</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>13. Troubleshooting</h2>
+<table>
+<thead>
+<tr>
+<th>Problem</th>
+<th>Solution</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Incorrect password"</td>
+<td>Check Caps Lock and the keyboard language. Passwords are case-sensitive.</td>
+</tr>
+<tr>
+<td>"The archive could not be read"</td>
+<td>The file may be incomplete (for example an interrupted download). Download it again, then use <strong>Test</strong>.</td>
+</tr>
+<tr>
+<td>"…is open in another program"</td>
+<td>Close the program that is using the file and try again.</td>
+</tr>
+<tr>
+<td>"Not enough disk space"</td>
+<td>Free up space or choose another destination. Nothing was left half-written.</td>
+</tr>
+<tr>
+<td>A ZIP will not open in Windows Explorer</td>
+<td>It is probably AES-encrypted. Open it with ZIPMASTER, or create it with ZipCrypto for Explorer compatibility.</td>
+</tr>
+<tr>
+<td>The ZIPMASTER menu is missing in Windows 11</td>
+<td>Choose <strong>Show more options</strong> in the right-click menu, or check Settings → Windows Explorer integration.</td>
+</tr>
+<tr>
+<td>The archive got only slightly smaller</td>
+<td>The files were already compressed (photos, video, music, Office files, PDFs). This is normal.</td>
+</tr>
+</tbody>
+</table>
+<p>Diagnostic logs are stored in <code>%LocalAppData%\ZIPMASTER\Logs</code> (Settings → Diagnostics → Open log folder). The command <code>ZIPMASTER.exe --self-test</code> checks every window and runs a full compress/extract cycle. It writes a report to the same folder.</p>
+<hr />
+<h2>14. Uninstalling</h2>
+<p>Use <strong>Settings → Apps → Installed apps → ZIPMASTER → Uninstall</strong>, or <strong>Start menu → ZIPMASTER → Uninstall ZIPMASTER</strong>. Uninstalling removes the program, its shortcuts, the right-click menu and its file associations, and restores the previous associations. Your settings in <code>%AppData%\ZIPMASTER</code> are kept. Delete that folder if you no longer need them.</p></main></div></body></html>

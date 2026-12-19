@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>ZipMaster.Core</RootNamespace>
+    <AssemblyName>ZipMaster.Core</AssemblyName>
+    <Description>ZIPMASTER compression and archive engine.</Description>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reading/extracting ZIP, RAR, 7Z, TAR, GZIP, BZIP2, XZ. -->
+    <PackageReference Include="SharpCompress" Version="0.38.0" />
+    <!-- Writing ZIP archives with 5 compression levels and AES-256 encryption.
+         Neither SharpCompress nor System.IO.Compression can write encrypted ZIP files. -->
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="ZipMaster.Core.Tests" />
+  </ItemGroup>
+
+</Project>

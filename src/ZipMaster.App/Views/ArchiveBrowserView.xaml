@@ -1,0 +1,222 @@
+<UserControl x:Class="ZipMaster.App.Views.ArchiveBrowserView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:ZipMaster.App.Behaviors"
+             xmlns:vm="clr-namespace:ZipMaster.App.ViewModels"
+             b:FileDrop.Command="{Binding DropCommand}">
+    <Grid Margin="36,30,36,30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Text="Open Archive" Style="{StaticResource Text.PageTitle}" />
+                <TextBlock Text="Browse, search and manage the files inside an archive." Style="{StaticResource Text.Subtitle}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <Button Content="Open archive…" Tag="&#xE838;" Command="{Binding OpenArchiveCommand}" Margin="0,0,8,0" />
+                <Button Content="Close" Tag="&#xE711;" Command="{Binding CloseArchiveCommand}"
+                        Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- ============ Empty state ============ -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+            <Grid>
+                <Rectangle RadiusX="10" RadiusY="10" StrokeDashArray="5 4" StrokeThickness="1.5"
+                           Stroke="{DynamicResource Brush.ControlBorderHover}" Fill="{DynamicResource Brush.DropZone}" />
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24">
+                    <Border Style="{StaticResource IconCircle}" Width="64" Height="64" CornerRadius="32" Background="{DynamicResource Brush.InfoSubtle}">
+                        <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE838;" FontSize="28" Foreground="{DynamicResource Brush.Info}" />
+                    </Border>
+                    <TextBlock Text="Open an archive to see what's inside" HorizontalAlignment="Center" FontSize="18" FontWeight="SemiBold" Margin="0,16,0,6" />
+                    <TextBlock Text="Drop a ZIP, RAR, 7Z, TAR or GZ file here, or choose one from your computer." HorizontalAlignment="Center"
+                               Style="{StaticResource Text.Caption}" />
+                    <Button Content="Open archive…" Tag="&#xE838;" Style="{StaticResource Button.Accent}" HorizontalAlignment="Center" Margin="0,18,0,0"
+                            Command="{Binding OpenArchiveCommand}" />
+                    <TextBlock Text="Reading archive…" Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" Margin="0,12,0,0"
+                               Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============ Browser ============ -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0" Visibility="{Binding IsOpen, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Archive header -->
+                <Grid Margin="18,14,18,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Image Source="{Binding ArchivePath, Converter={StaticResource ShellIcon}}" Width="32" Height="32" Margin="0,0,12,0" />
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding ArchiveName}" FontSize="16" FontWeight="SemiBold" Margin="0,0,10,0" ToolTip="{Binding ArchivePath}" />
+                            <Border Style="{StaticResource Badge}">
+                                <TextBlock Text="{Binding FormatText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}" />
+                            </Border>
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.WarningSubtle}"
+                                    Visibility="{Binding IsEncrypted, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE72E;" FontSize="10" Margin="0,0,4,0" Foreground="{DynamicResource Brush.Warning}" />
+                                    <TextBlock Text="Encrypted" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Warning}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.Surface}" ToolTip="{Binding ReadOnlyReason}"
+                                    Visibility="{Binding CanModify, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+                                <TextBlock Text="Read-only" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextSecondary}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding StatsText}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Toolbar -->
+                <Border Grid.Row="1" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,1,0,1" Padding="10,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel>
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE896;" Content="Extract all" Command="{Binding ExtractAllCommand}" />
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE896;" Content="Extract selected" Command="{Binding ExtractSelectedCommand}" />
+                            <Rectangle Width="1" Height="20" Margin="6,0" Fill="{DynamicResource Brush.Divider}" />
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE8E5;" Content="Add files" Command="{Binding AddFilesCommand}" />
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE8F4;" Content="Add folder" Command="{Binding AddFolderCommand}" />
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE74D;" Content="Delete" Command="{Binding DeleteSelectedCommand}" />
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE8AC;" Content="Rename" Command="{Binding RenameSelectedCommand}" />
+                            <Rectangle Width="1" Height="20" Margin="6,0" Fill="{DynamicResource Brush.Divider}" />
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE9D9;" Content="Test" Command="{Binding TestCommand}" />
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE8B3;" Content="Select all" Command="{Binding SelectAllCommand}" />
+                            <Button Style="{StaticResource Button.Toolbar}" Tag="&#xE72C;" ToolTip="Refresh" Command="{Binding RefreshCommand}"
+                                    AutomationProperties.Name="Refresh" />
+                        </WrapPanel>
+                        <TextBox x:Name="SearchBox" Grid.Column="1" Width="230" Tag="Search in archive"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged, Delay=200}" AutomationProperties.Name="Search" />
+                    </Grid>
+                </Border>
+
+                <!-- Breadcrumb + sort -->
+                <Grid Grid.Row="2" Margin="12,8,14,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button Style="{StaticResource Button.Icon}" Tag="&#xE74A;" Command="{Binding UpCommand}" ToolTip="Up one folder (Backspace)"
+                            AutomationProperties.Name="Up one folder" />
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Breadcrumbs}" VerticalAlignment="Center" Margin="4,0,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:BreadcrumbItem}">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource Button.Subtle}" Padding="6,3" MinHeight="26" FontSize="13" Content="{Binding Name}"
+                                            Command="{Binding DataContext.NavigateToCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}" />
+                                    <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE76C;" FontSize="9" Margin="2,0"
+                                               Foreground="{DynamicResource Brush.TextTertiary}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <TextBlock Text="Sort by" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ComboBox Width="160" MinHeight="30" Padding="10,4,30,4" FontSize="13" ItemsSource="{Binding SortOptions}"
+                                  DisplayMemberPath="Name" SelectedValuePath="Value" SelectedValue="{Binding SortColumn}"
+                                  AutomationProperties.Name="Sort by" />
+                        <Button Margin="4,0,0,0" Command="{Binding ToggleSortDirectionCommand}"
+                                ToolTip="Change sort direction" AutomationProperties.Name="Sort direction">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+                                    <Setter Property="Tag" Value="&#xE74A;" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SortDescending}" Value="True">
+                                            <Setter Property="Tag" Value="&#xE74B;" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Search info -->
+                <TextBlock Grid.Row="3" Margin="20,0,0,6" Style="{StaticResource Text.Caption}"
+                           Visibility="{Binding IsSearching, Converter={StaticResource BoolToVisibility}}">
+                    <Run Text="Search results for" />
+                    <Run Text="{Binding SearchText, Mode=OneWay}" FontWeight="SemiBold" />
+                    <Run Text="in the whole archive" />
+                </TextBlock>
+
+                <!-- Items -->
+                <DataGrid x:Name="ItemsGrid" Grid.Row="4" ItemsSource="{Binding Items}" SelectionMode="Extended" Margin="6,0"
+                          CanUserSortColumns="True" AutomationProperties.Name="Archive contents">
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Open folder" Click="OnOpenFolderMenu" />
+                            <MenuItem Header="Extract selected…" Command="{Binding ExtractSelectedCommand}" />
+                            <MenuItem Header="Extract all…" Command="{Binding ExtractAllCommand}" />
+                            <Separator />
+                            <MenuItem Header="Rename…" InputGestureText="F2" Command="{Binding RenameSelectedCommand}" />
+                            <MenuItem Header="Delete" InputGestureText="Del" Command="{Binding DeleteSelectedCommand}" />
+                            <Separator />
+                            <MenuItem Header="Select all" InputGestureText="Ctrl+A" Command="{Binding SelectAllCommand}" />
+                            <MenuItem Header="Test archive" Command="{Binding TestCommand}" />
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTemplateColumn Header="Name" Width="2.4*" SortMemberPath="Name">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate DataType="{x:Type vm:ArchiveItemViewModel}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Image Source="{Binding Converter={StaticResource ShellIcon}}" Width="16" Height="16" Margin="0,0,10,0" />
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
+                                        <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE72E;" FontSize="10" Margin="8,0,0,0"
+                                                   Foreground="{DynamicResource Brush.Warning}" ToolTip="Encrypted"
+                                                   Visibility="{Binding IsEncrypted, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="Type" Binding="{Binding TypeName}" Width="1.2*" SortMemberPath="TypeName" />
+                        <DataGridTextColumn Header="Original size" Binding="{Binding SizeText}" Width="*" SortMemberPath="Size" />
+                        <DataGridTextColumn Header="Compressed size" Binding="{Binding PackedText}" Width="*" SortMemberPath="PackedSize" />
+                        <DataGridTextColumn Header="Saved" Binding="{Binding RatioText}" Width="0.6*" SortMemberPath="PackedSize" />
+                        <DataGridTextColumn Header="Date modified" Binding="{Binding ModifiedText}" Width="1.2*" SortMemberPath="Modified" />
+                        <DataGridTextColumn x:Name="FolderColumn" Header="Folder" Binding="{Binding DisplayLocation}" Width="1.2*" SortMemberPath="Location"
+                                            Visibility="Collapsed" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Grid.Row="4" Text="This folder is empty." Style="{StaticResource Text.Caption}" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" Visibility="{Binding Items.Count, Converter={StaticResource HasValueToVisibility}, ConverterParameter=Invert}" />
+
+                <!-- Status bar -->
+                <Border Grid.Row="5" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,1,0,0" Padding="18,8">
+                    <Grid>
+                        <TextBlock Text="{Binding SelectionText}" Style="{StaticResource Text.Caption}" />
+                        <Button Style="{StaticResource Button.Link}" HorizontalAlignment="Right" Content="Show archive in folder"
+                                Command="{Binding ShowInFolderCommand}" FontSize="12" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

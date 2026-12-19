@@ -1,0 +1,21 @@
+<Project>
+  <!-- Shared settings for every project in the ZIPMASTER solution. -->
+  <PropertyGroup>
+    <Version>1.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <InformationalVersion>1.0.0</InformationalVersion>
+    <Company>ZIPMASTER Software</Company>
+    <Product>ZIPMASTER</Product>
+    <Authors>ZIPMASTER Software</Authors>
+    <Copyright>Copyright © 2026 ZIPMASTER Software. All rights reserved.</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Allows the Windows-only WPF project to be compiled on any OS (used by CI). -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <NuGetAudit>true</NuGetAudit>
+  </PropertyGroup>
+</Project>

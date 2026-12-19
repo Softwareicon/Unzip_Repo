@@ -1,0 +1,29 @@
+ZIPMASTER 1.0.0 — License Agreement
+Copyright (C) 2026 ZIPMASTER Software. All rights reserved.
+
+1. You may install and use ZIPMASTER on any number of computers you own or control.
+
+2. ZIPMASTER is provided "as is", without warranty of any kind, express or implied, including
+   but not limited to the warranties of merchantability, fitness for a particular purpose and
+   non-infringement. In no event shall the authors be liable for any claim, damages or other
+   liability arising from the use of the software. Always keep backups of important files.
+
+3. ZIPMASTER never modifies the files you compress and never runs files it extracts.
+
+THIRD-PARTY COMPONENTS
+ZIPMASTER includes the following open-source components, each under the MIT License:
+
+  - .NET 8 runtime and Windows Presentation Foundation  (c) .NET Foundation and Contributors
+  - SharpCompress                                         (c) Adam Hathcock
+  - SharpZipLib                                           (c) ICSharpCode and contributors
+  - CommunityToolkit.Mvvm                                 (c) .NET Foundation and Contributors
+
+MIT License: Permission is hereby granted, free of charge, to any person obtaining a copy of the
+software and associated documentation files, to deal in the software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the software, subject to the condition that the above
+copyright notice and this permission notice shall be included in all copies or substantial
+portions of the software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+RAR is a registered trademark of Alexander Roshal. ZIPMASTER extracts RAR archives using the
+SharpCompress library and does not create RAR archives.

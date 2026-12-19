@@ -1,0 +1,93 @@
+<UserControl x:Class="ZipMaster.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZipMaster.App.ViewModels">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="36,30,36,36" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="About ZIPMASTER" Style="{StaticResource Text.PageTitle}" />
+
+            <Border Style="{StaticResource Card}" Margin="0,22,0,0" Padding="28,24">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Image Source="pack://application:,,,/ZIPMASTER;component/Assets/Logo.png" Width="112" Height="112"
+                           RenderOptions.BitmapScalingMode="HighQuality" VerticalAlignment="Top" />
+                    <StackPanel Grid.Column="1" Margin="26,4,0,0">
+                        <TextBlock Text="ZIPMASTER" FontFamily="{StaticResource Font.Display}" FontSize="32" FontWeight="Bold" />
+                        <TextBlock Text="File compression and archive management" Style="{StaticResource Text.Subtitle}" Margin="0,2,0,0" />
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Border Style="{StaticResource Badge}">
+                                <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}">
+                                    <Run Text="Version" />
+                                    <Run Text="{Binding Version, Mode=OneWay}" />
+                                </TextBlock>
+                            </Border>
+                            <Border Style="{StaticResource Badge}" Background="{DynamicResource Brush.Surface}">
+                                <TextBlock Text="{Binding Architecture}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextSecondary}" />
+                            </Border>
+                        </StackPanel>
+                        <TextBlock Text="{Binding Publisher}" FontWeight="SemiBold" Margin="0,16,0,0" />
+                        <TextBlock Text="{Binding Copyright}" Style="{StaticResource Text.Caption}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="System information" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="180" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="Runtime" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,4" />
+                        <TextBlock Grid.Column="1" Text="{Binding Runtime}" Margin="0,4" />
+                        <TextBlock Grid.Row="1" Text="Operating system" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,4" />
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding OperatingSystem}" Margin="0,4" />
+                        <TextBlock Grid.Row="2" Text="Installed in" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,4" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding InstallFolder}" Margin="0,4" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Row="3" Text="Settings and history" Foreground="{DynamicResource Brush.TextSecondary}" Margin="0,4" />
+                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,4">
+                            <TextBlock Text="{Binding DataFolder}" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource Button.Link}" Content="Open" Margin="10,0,0,0" Command="{Binding OpenDataFolderCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,16,0,0">
+                <StackPanel>
+                    <TextBlock Text="Open-source components" Style="{StaticResource Text.SectionTitle}" Margin="0,0,0,10" />
+                    <ItemsControl ItemsSource="{Binding Components}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="{x:Type vm:ComponentInfo}">
+                                <Grid Margin="0,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="240" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Purpose}" Foreground="{DynamicResource Brush.TextSecondary}" TextWrapping="Wrap" />
+                                    <Border Grid.Column="2" Style="{StaticResource Badge}" Margin="10,0,0,0">
+                                        <TextBlock Text="{Binding License}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.AccentText}" />
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock Style="{StaticResource Text.Caption}" Margin="0,12,0,0"
+                               Text="RAR is a trademark of Alexander Roshal. ZIPMASTER can open and extract RAR archives but does not create them." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,54 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{5D1A2E3F-0B1C-4D2E-9F3A-1B2C3D4E5F60}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{6E2B3F40-1C2D-4E3F-8A4B-2C3D4E5F6071}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZipMaster.App", "src\ZipMaster.App\ZipMaster.App.csproj", "{3C7F1E2A-9B4D-4F6E-8A1C-5D2E7B9A0C14}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZipMaster.Core", "src\ZipMaster.Core\ZipMaster.Core.csproj", "{12A5878E-5B96-4682-859E-379A96674144}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ZipMaster.Core.Tests", "tests\ZipMaster.Core.Tests\ZipMaster.Core.Tests.csproj", "{A0899D7E-51A4-476E-B1D8-170B5E1795B3}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{7F3C4051-2D3E-4F40-9B5C-3D4E5F607182}"
+	ProjectSection(SolutionItems) = preProject
+		Directory.Build.props = Directory.Build.props
+		README.md = README.md
+		installer\ZIPMASTER.iss = installer\ZIPMASTER.iss
+		build\build.ps1 = build\build.ps1
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{3C7F1E2A-9B4D-4F6E-8A1C-5D2E7B9A0C14}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C7F1E2A-9B4D-4F6E-8A1C-5D2E7B9A0C14}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C7F1E2A-9B4D-4F6E-8A1C-5D2E7B9A0C14}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C7F1E2A-9B4D-4F6E-8A1C-5D2E7B9A0C14}.Release|Any CPU.Build.0 = Release|Any CPU
+		{12A5878E-5B96-4682-859E-379A96674144}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12A5878E-5B96-4682-859E-379A96674144}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12A5878E-5B96-4682-859E-379A96674144}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12A5878E-5B96-4682-859E-379A96674144}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A0899D7E-51A4-476E-B1D8-170B5E1795B3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A0899D7E-51A4-476E-B1D8-170B5E1795B3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A0899D7E-51A4-476E-B1D8-170B5E1795B3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A0899D7E-51A4-476E-B1D8-170B5E1795B3}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{3C7F1E2A-9B4D-4F6E-8A1C-5D2E7B9A0C14} = {5D1A2E3F-0B1C-4D2E-9F3A-1B2C3D4E5F60}
+		{12A5878E-5B96-4682-859E-379A96674144} = {5D1A2E3F-0B1C-4D2E-9F3A-1B2C3D4E5F60}
+		{A0899D7E-51A4-476E-B1D8-170B5E1795B3} = {6E2B3F40-1C2D-4E3F-8A4B-2C3D4E5F6071}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {9A8B7C6D-5E4F-4A3B-2C1D-0E9F8A7B6C5D}
+	EndGlobalSection
+EndGlobal

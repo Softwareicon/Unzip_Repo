@@ -1,0 +1,229 @@
+<UserControl x:Class="ZipMaster.App.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:ZipMaster.App.Behaviors"
+             xmlns:p="clr-namespace:ZipMaster.Core.Persistence;assembly=ZipMaster.Core"
+             b:FileDrop.Command="{Binding DropCommand}">
+    <UserControl.Resources>
+        <Style x:Key="ActionTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,16,0,4" />
+        </Style>
+        <Style x:Key="MetricLabel" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Background="Transparent">
+        <StackPanel Margin="36,30,36,36" MaxWidth="1240">
+
+            <!-- Hero banner -->
+            <Border CornerRadius="14" Background="{StaticResource Brush.BrandGradient}" Padding="30,26">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="{Binding Greeting}" Foreground="#DDE2FF" FontSize="14" />
+                        <TextBlock Text="Welcome to ZIPMASTER" Foreground="White" FontSize="30" FontWeight="SemiBold"
+                                   FontFamily="{StaticResource Font.Display}" Margin="0,2,0,0" TextOptions.TextFormattingMode="Ideal" />
+                        <TextBlock Text="Create, compress, extract and manage archives — fast, safe and simple." Foreground="#ECEEFF"
+                                   Margin="0,6,0,0" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Border Grid.Column="1" CornerRadius="12" Background="#26FFFFFF" BorderBrush="#40FFFFFF" BorderThickness="1"
+                            Padding="18,12" VerticalAlignment="Center" Margin="24,0,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE896;" Foreground="White" FontSize="18" Margin="0,0,12,0" />
+                            <StackPanel>
+                                <TextBlock Text="Drag &amp; drop" Foreground="White" FontWeight="SemiBold" />
+                                <TextBlock Text="Drop files or an archive anywhere" Foreground="#E3E6FF" FontSize="12" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Main actions -->
+            <UniformGrid Columns="4" Margin="-8,22,-8,0">
+                <Button Style="{StaticResource Button.ActionCard}" Margin="8" Command="{Binding CreateArchiveCommand}"
+                        AutomationProperties.Name="Create New Archive">
+                    <StackPanel>
+                        <Border Style="{StaticResource IconCircle}" HorizontalAlignment="Left">
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE710;" FontSize="20" Foreground="{DynamicResource Brush.AccentText}" />
+                        </Border>
+                        <TextBlock Text="Create New Archive" Style="{StaticResource ActionTitle}" />
+                        <TextBlock Text="Package files and folders into a ZIP, with optional AES-256 password." Style="{StaticResource Text.Caption}" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.ActionCard}" Margin="8" Command="{Binding ExtractArchiveCommand}"
+                        AutomationProperties.Name="Extract Archive">
+                    <StackPanel>
+                        <Border Style="{StaticResource IconCircle}" HorizontalAlignment="Left" Background="{DynamicResource Brush.SuccessSubtle}">
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE896;" FontSize="20" Foreground="{DynamicResource Brush.Success}" />
+                        </Border>
+                        <TextBlock Text="Extract Archive" Style="{StaticResource ActionTitle}" />
+                        <TextBlock Text="Unpack ZIP, RAR, 7Z, TAR and GZ archives safely." Style="{StaticResource Text.Caption}" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.ActionCard}" Margin="8" Command="{Binding CompressFilesCommand}"
+                        AutomationProperties.Name="Compress Files">
+                    <StackPanel>
+                        <Border Style="{StaticResource IconCircle}" HorizontalAlignment="Left" Background="{DynamicResource Brush.WarningSubtle}">
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE7B8;" FontSize="20" Foreground="{DynamicResource Brush.Warning}" />
+                        </Border>
+                        <TextBlock Text="Compress Files" Style="{StaticResource ActionTitle}" />
+                        <TextBlock Text="Shrink files and see exactly how much space you save." Style="{StaticResource Text.Caption}" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.ActionCard}" Margin="8" Command="{Binding OpenArchiveCommand}"
+                        AutomationProperties.Name="Open Archive">
+                    <StackPanel>
+                        <Border Style="{StaticResource IconCircle}" HorizontalAlignment="Left" Background="{DynamicResource Brush.InfoSubtle}">
+                            <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE838;" FontSize="20" Foreground="{DynamicResource Brush.Info}" />
+                        </Border>
+                        <TextBlock Text="Open Archive" Style="{StaticResource ActionTitle}" />
+                        <TextBlock Text="Browse, search, edit and test the contents of an archive." Style="{StaticResource Text.Caption}" />
+                    </StackPanel>
+                </Button>
+            </UniformGrid>
+
+            <!-- Statistics -->
+            <TextBlock Text="Statistics" Style="{StaticResource Text.SectionTitle}" Margin="0,26,0,12" />
+            <UniformGrid Columns="4" Margin="-8,0">
+                <Border Style="{StaticResource Card}" Margin="8" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Archives created" Style="{StaticResource MetricLabel}" />
+                        <TextBlock Text="{Binding ArchivesCreated}" Style="{StaticResource Text.Metric}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Archives extracted" Style="{StaticResource MetricLabel}" />
+                        <TextBlock Text="{Binding ArchivesExtracted}" Style="{StaticResource Text.Metric}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Files processed" Style="{StaticResource MetricLabel}" />
+                        <TextBlock Text="{Binding FilesProcessed}" Style="{StaticResource Text.Metric}" />
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="8" Padding="18,16">
+                    <StackPanel>
+                        <TextBlock Text="Space saved" Style="{StaticResource MetricLabel}" />
+                        <TextBlock Text="{Binding SpaceSaved}" Style="{StaticResource Text.Metric}" Foreground="{DynamicResource Brush.Success}" />
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Recent lists -->
+            <Grid Margin="0,26,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Style="{StaticResource Card}" Padding="18,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Recent archives" Style="{StaticResource Text.SectionTitle}" />
+                            <Button Style="{StaticResource Button.Link}" Content="View all" HorizontalAlignment="Right"
+                                    Command="{Binding ViewAllRecentCommand}" />
+                        </Grid>
+                        <TextBlock Text="Archives you open, create or extract appear here." Style="{StaticResource Text.Caption}" Margin="0,6"
+                                   Visibility="{Binding RecentArchives.Count, Converter={StaticResource HasValueToVisibility}, ConverterParameter=Invert}" />
+                        <ItemsControl ItemsSource="{Binding RecentArchives}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type p:RecentArchive}">
+                                    <Button Style="{StaticResource Button.Row}" ToolTip="{Binding Path}"
+                                            Command="{Binding DataContext.OpenRecentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Image Source="{Binding Path, Converter={StaticResource ShellIcon}}" Width="20" Height="20" Margin="0,0,12,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding Folder}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding LastUsed, Converter={StaticResource DateTime}, ConverterParameter=d}"
+                                                       Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="18,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Recently extracted" Style="{StaticResource Text.SectionTitle}" />
+                            <Button Style="{StaticResource Button.Link}" Content="View all" HorizontalAlignment="Right"
+                                    Command="{Binding ViewAllRecentCommand}" />
+                        </Grid>
+                        <TextBlock Text="Folders you extract archives into appear here." Style="{StaticResource Text.Caption}" Margin="0,6"
+                                   Visibility="{Binding RecentExtractions.Count, Converter={StaticResource HasValueToVisibility}, ConverterParameter=Invert}" />
+                        <ItemsControl ItemsSource="{Binding RecentExtractions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type p:ExtractionRecord}">
+                                    <Button Style="{StaticResource Button.Row}" ToolTip="{Binding Destination}"
+                                            Command="{Binding DataContext.OpenExtractionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Image Source="{Binding Destination, Converter={StaticResource ShellIcon}, ConverterParameter=Folder}"
+                                                   Width="20" Height="20" Margin="0,0,12,0" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Destination}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                                                    <Run Text="From" />
+                                                    <Run Text="{Binding ArchiveName, Mode=OneWay}" />
+                                                    <Run Text="·" />
+                                                    <Run Text="{Binding FileCount, Mode=OneWay}" />
+                                                    <Run Text="files" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="2" Text="{Binding When, Converter={StaticResource DateTime}, ConverterParameter=d}"
+                                                       Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Quick settings -->
+            <Border Style="{StaticResource Card}" Padding="18,14" Margin="0,16,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource IconCircle}" Width="36" Height="36" CornerRadius="10" Margin="0,0,14,0">
+                        <TextBlock Style="{StaticResource Text.Icon}" Text="&#xE713;" Foreground="{DynamicResource Brush.AccentText}" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Quick settings" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding QuickSettingsText}" Style="{StaticResource Text.Caption}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="Open settings" Tag="&#xE713;" Command="{Binding OpenSettingsCommand}" />
+                </Grid>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

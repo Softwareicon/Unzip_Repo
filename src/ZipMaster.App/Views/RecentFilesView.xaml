@@ -1,0 +1,125 @@
+<UserControl x:Class="ZipMaster.App.Views.RecentFilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:p="clr-namespace:ZipMaster.Core.Persistence;assembly=ZipMaster.Core">
+    <Grid Margin="36,30,36,30">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Margin="0,0,0,18">
+            <StackPanel>
+                <TextBlock Text="Recent Files" Style="{StaticResource Text.PageTitle}" />
+                <TextBlock Text="Archives you recently opened, created or extracted, and the folders you extracted them to."
+                           Style="{StaticResource Text.Subtitle}" />
+            </StackPanel>
+            <Button Content="Clear lists" Tag="&#xE74D;" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding ClearAllCommand}" />
+        </Grid>
+
+        <Border Grid.Row="1" Background="{DynamicResource Brush.WarningSubtle}" CornerRadius="8" Padding="14,10" Margin="0,0,0,16"
+                Visibility="{Binding RememberRecent, Converter={StaticResource BoolToVisibility}, ConverterParameter=Invert}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="Remembering recent archives is turned off in Settings." VerticalAlignment="Center" />
+                <Button Style="{StaticResource Button.Link}" Content="Open settings" Margin="10,0,0,0" Command="{Binding OpenSettingsCommand}" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="16" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Recent archives" Style="{StaticResource Text.SectionTitle}" Margin="20,16,20,8" />
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding RecentArchives}" Margin="8,0,8,8" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Name" Width="1.6*" SortMemberPath="Name">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type p:RecentArchive}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Image Source="{Binding Path, Converter={StaticResource ShellIcon}}" Width="16" Height="16" Margin="0,0,10,0" />
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Folder" Binding="{Binding Folder}" Width="2*" />
+                            <DataGridTextColumn Header="Format" Binding="{Binding Format}" Width="0.7*" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding SizeBytes, Converter={StaticResource FileSize}}" Width="0.8*" SortMemberPath="SizeBytes" />
+                            <DataGridTextColumn Header="Last used" Binding="{Binding LastUsed, Converter={StaticResource DateTime}}" Width="*" SortMemberPath="LastUsed" />
+                            <DataGridTemplateColumn Header="" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type p:RecentArchive}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource Button.Icon}" Tag="&#xE838;" ToolTip="Open" Width="30" Height="30"
+                                                    Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource Button.Icon}" Tag="&#xE896;" ToolTip="Extract" Width="30" Height="30"
+                                                    Command="{Binding DataContext.ExtractCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource Button.Icon}" Tag="&#xEC50;" ToolTip="Show in folder" Width="30" Height="30"
+                                                    Command="{Binding DataContext.ShowInFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource Button.Icon}" Tag="&#xE711;" ToolTip="Remove from list" Width="30" Height="30"
+                                                    Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="1" Text="No recent archives yet." Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Visibility="{Binding RecentArchives.Count, Converter={StaticResource HasValueToVisibility}, ConverterParameter=Invert}" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Recently extracted" Style="{StaticResource Text.SectionTitle}" Margin="20,16,20,8" />
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding RecentExtractions}" Margin="8,0,8,8" SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Header="Extracted to" Width="2*" SortMemberPath="Destination">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type p:ExtractionRecord}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Image Source="{Binding Destination, Converter={StaticResource ShellIcon}, ConverterParameter=Folder}" Width="16" Height="16" Margin="0,0,10,0" />
+                                            <TextBlock Text="{Binding Destination}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Destination}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="From archive" Binding="{Binding ArchiveName}" Width="1.2*" />
+                            <DataGridTextColumn Header="Files" Binding="{Binding FileCount, StringFormat=N0}" Width="0.6*" SortMemberPath="FileCount" />
+                            <DataGridTextColumn Header="Size" Binding="{Binding Bytes, Converter={StaticResource FileSize}}" Width="0.8*" SortMemberPath="Bytes" />
+                            <DataGridTextColumn Header="When" Binding="{Binding When, Converter={StaticResource DateTime}}" Width="*" SortMemberPath="When" />
+                            <DataGridTemplateColumn Header="" Width="Auto">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate DataType="{x:Type p:ExtractionRecord}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource Button.Icon}" Tag="&#xE838;" ToolTip="Open folder" Width="30" Height="30"
+                                                    Command="{Binding DataContext.OpenDestinationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                            <Button Style="{StaticResource Button.Icon}" Tag="&#xE711;" ToolTip="Remove from list" Width="30" Height="30"
+                                                    Command="{Binding DataContext.RemoveExtractionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="1" Text="Nothing extracted yet." Style="{StaticResource Text.Caption}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Visibility="{Binding RecentExtractions.Count, Converter={StaticResource HasValueToVisibility}, ConverterParameter=Invert}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,77 @@
+<Window x:Class="ZipMaster.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:ZipMaster.App.ViewModels"
+        xmlns:b="clr-namespace:ZipMaster.App.Behaviors"
+        Style="{StaticResource AppWindow}"
+        Title="ZIPMASTER" Width="1260" Height="820" MinWidth="980" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/ZIPMASTER;component/Assets/ZIPMASTER.ico"
+        b:FileDrop.Command="{Binding DropCommand}">
+    <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:PageKind.Create}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenArchiveCommand}" />
+        <KeyBinding Key="E" Modifiers="Control" Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:PageKind.Extract}" />
+        <KeyBinding Key="OemComma" Modifiers="Control" Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:PageKind.Settings}" />
+        <KeyBinding Key="F1" Command="{Binding NavigateToCommand}" CommandParameter="{x:Static vm:PageKind.Help}" />
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ============ Sidebar ============ -->
+        <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,0,1,0">
+            <Grid Margin="14,20,14,14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Orientation="Horizontal" Margin="8,0,0,24">
+                    <Image Source="pack://application:,,,/ZIPMASTER;component/Assets/LogoMark.png" Width="38" Height="38"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="ZIPMASTER" FontFamily="{StaticResource Font.Display}" FontWeight="Bold" FontSize="18" />
+                        <TextBlock Text="Archive manager" Style="{StaticResource Text.Caption}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <ListBox Grid.Row="1" Style="{StaticResource NavList}" ItemsSource="{Binding NavItems}"
+                         SelectedItem="{Binding SelectedNavItem, Mode=TwoWay}" AutomationProperties.Name="Navigation">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource NavItem}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StartsGroup}" Value="True">
+                                    <Setter Property="Margin" Value="0,22,0,1" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:NavItem}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Glyph}" Style="{StaticResource Text.Icon}" FontSize="16" Width="20" Margin="0,0,12,0" />
+                                <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <Grid Grid.Row="2" Margin="8,10,0,0">
+                    <TextBlock Text="{Binding VersionText}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource Button.Icon}" HorizontalAlignment="Right" Tag="{Binding ThemeGlyph}"
+                            Command="{Binding ToggleThemeCommand}" ToolTip="Switch between light and dark theme"
+                            AutomationProperties.Name="Toggle theme" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <!-- ============ Page ============ -->
+        <ContentControl Grid.Column="1" Content="{Binding CurrentPage}" Focusable="False" />
+    </Grid>
+</Window>
