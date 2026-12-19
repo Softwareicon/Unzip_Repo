@@ -122,7 +122,31 @@ internal static class ArchiveCreator
     private static long WriteZip(Stream output, SourcePlan plan, CreateArchiveRequest request, ProgressTracker tracker,
         OperationSummary summary, CancellationToken ct)
     {
-        using var zip = ZipWriterHelper.CreateOutput(output, request.Level);
+        var zip = ZipWriterHelper.CreateOutput(output, request.Level);
+        var completed = false;
+        try
+        {
+            var skippedBytes = WriteZipEntries(zip, plan, request, tracker, summary, ct);
+            zip.Finish();
+            completed = true;
+            return skippedBytes;
+        }
+        finally
+        {
+            if (completed)
+            {
+                zip.Dispose();
+            }
+            else
+            {
+                ZipWriterHelper.Abandon(zip);
+            }
+        }
+    }
+
+    private static long WriteZipEntries(ICSharpCode.SharpZipLib.Zip.ZipOutputStream zip, SourcePlan plan, CreateArchiveRequest request, ProgressTracker tracker,
+        OperationSummary summary, CancellationToken ct)
+    {
         var store = request.Level == CompressionLevelOption.Store;
         long skippedBytes = 0;
 
@@ -174,7 +198,6 @@ internal static class ArchiveCreator
             tracker.CompleteFile();
         }
 
-        zip.Finish();
         return skippedBytes;
     }
 

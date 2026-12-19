@@ -68,7 +68,7 @@ internal static class ArchiveTester
                     {
                         report.Problems.Add($"{info.Path}: CRC check failed (expected {info.Crc:X8}, got {crc.Value:X8}).");
                     }
-                    else if (source.KnowsEntriesUpFront && info.Size >= 0 && length != info.Size)
+                    else if (info.Size >= 0 && length != info.Size)
                     {
                         report.Problems.Add($"{info.Path}: size mismatch (expected {info.Size:N0} bytes, got {length:N0}).");
                     }

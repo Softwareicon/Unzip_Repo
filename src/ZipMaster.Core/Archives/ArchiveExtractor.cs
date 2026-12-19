@@ -76,6 +76,18 @@ internal static class ArchiveExtractor
                 return;
             }
 
+            if (PathSafety.IsUnsafeArchiveKey(info.RawKey, out var keyReason))
+            {
+                summary.BlockedEntries++;
+                summary.AddWarning($"Blocked unsafe {(info.IsDirectory ? "folder" : "entry")} \"{info.RawKey}\": {keyReason}.");
+                if (!info.IsDirectory)
+                {
+                    tracker.SkipFile(info.Size);
+                }
+
+                return;
+            }
+
             if (info.IsDirectory)
             {
                 if (PathSafety.TryGetSafeDestination(destination, relative, out var folder, out var folderReason))
@@ -154,7 +166,8 @@ internal static class ArchiveExtractor
                     throw new EntryReadException(new InvalidDataException("CRC check failed: the extracted data does not match the checksum stored in the archive."));
                 }
 
-                if (source.KnowsEntriesUpFront && info.Size >= 0 && written != info.Size)
+                // TAR headers inside .tar.gz/.bz2/.xz also store the size, so a truncated stream is caught here.
+                if (info.Size >= 0 && written != info.Size)
                 {
                     throw new EntryReadException(new InvalidDataException($"Size mismatch: expected {info.Size:N0} bytes but got {written:N0}."));
                 }
@@ -339,7 +352,8 @@ internal static class ArchiveExtractor
             }
 
             var relative = MakeRelative(entry, relativeRoot, request.PreserveFolderStructure);
-            if (relative is not null && PathSafety.TryGetSafeDestination(destination, relative, out var target, out _) &&
+            if (relative is not null && !PathSafety.IsUnsafeArchiveKey(entry.RawKey, out _) &&
+                PathSafety.TryGetSafeDestination(destination, relative, out var target, out _) &&
                 File.Exists(target))
             {
                 count++;

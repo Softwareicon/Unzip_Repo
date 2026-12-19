@@ -53,6 +53,9 @@ public static class FileNaming
             return name;
         }
 
+        // Base the new name on the one already taken ("a/x.txt" + "a/X.txt" → "a/x (2).txt"), so a
+        // folder that differs only in letter case does not turn into a second folder on Windows.
+        name = ExistingSpelling(name, used);
         var slash = name.LastIndexOf('/');
         var folder = slash >= 0 ? name[..(slash + 1)] : string.Empty;
         var (stem, extension) = SplitName(slash >= 0 ? name[(slash + 1)..] : name);
@@ -64,6 +67,16 @@ public static class FileNaming
                 return candidate;
             }
         }
+    }
+
+    private static string ExistingSpelling(string name, ISet<string> used)
+    {
+        if (used is HashSet<string> set && set.TryGetValue(name, out var stored))
+        {
+            return stored;
+        }
+
+        return used.FirstOrDefault(u => string.Equals(u, name, StringComparison.OrdinalIgnoreCase)) ?? name;
     }
 
     /// <summary>Splits "report.tar.gz" into ("report", ".tar.gz") and "photo.jpg" into ("photo", ".jpg").</summary>

@@ -5,8 +5,6 @@ using SharpCompress.Compressors.Xz;
 using SharpCompress.Readers;
 using ZipMaster.Core.Models;
 using ZipMaster.Core.Utilities;
-using SysGZipStream = System.IO.Compression.GZipStream;
-using SysCompressionMode = System.IO.Compression.CompressionMode;
 using ScCompressionMode = SharpCompress.Compressors.CompressionMode;
 
 namespace ZipMaster.Core.Archives;
@@ -102,10 +100,46 @@ internal abstract class ArchiveSource : IDisposable
             CompressedSize = isDirectory ? 0 : entry.CompressedSize,
             Modified = SafeDate(entry.LastModifiedTime),
             IsEncrypted = entry.IsEncrypted,
-            Crc = entry.Crc,
-            CompressionMethod = entry.CompressionType.ToString(),
+            // Encrypted RAR 5 entries store an HMAC-converted checksum, not the plain CRC-32 of the data,
+            // so it cannot be compared (SharpCompress skips this check too). Wrong passwords are still
+            // detected by RAR's own password check value.
+            Crc = isDirectory || (entry is SharpCompress.Common.Rar.RarEntry && entry.IsEncrypted) ? 0 : SafeCrc(entry),
+            CompressionMethod = SafeCompressionName(entry),
             LinkTarget = string.IsNullOrEmpty(entry.LinkTarget) ? null : entry.LinkTarget,
         };
+    }
+
+    /// <summary>
+    /// CRC-32 of the entry, or 0 when the archive does not store one. RAR 5 directories, and files
+    /// saved with a BLAKE2 checksum instead of CRC-32, have no CRC: SharpCompress then throws from
+    /// <see cref="IEntry.Crc"/>. 0 means "not available", so the CRC check is skipped for that entry.
+    /// </summary>
+    private static long SafeCrc(IEntry entry)
+    {
+        try
+        {
+            return entry.Crc;
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or NullReferenceException)
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>
+    /// Name of the compression method. SharpCompress throws NotImplementedException for 7z folders
+    /// whose first coder is AES (encrypted 7z), so that case is reported as "Encrypted" instead.
+    /// </summary>
+    private static string SafeCompressionName(IEntry entry)
+    {
+        try
+        {
+            return entry.CompressionType.ToString();
+        }
+        catch (Exception ex) when (ex is NotImplementedException or NotSupportedException or InvalidOperationException)
+        {
+            return entry.IsEncrypted ? "Encrypted" : "Unknown";
+        }
     }
 
     private static DateTime? SafeDate(DateTime? value)
@@ -124,6 +158,8 @@ internal sealed class RandomAccessArchiveSource : ArchiveSource
 {
     private readonly IArchive _archive;
     private IReadOnlyList<ArchiveEntryInfo>? _entries;
+    private ZipCryptoPassword? _zipCrypto;
+    private bool _zipCryptoChecked;
 
     public RandomAccessArchiveSource(string archivePath, string? password) : base(archivePath, password)
     {
@@ -201,8 +237,11 @@ internal sealed class RandomAccessArchiveSource : ArchiveSource
             return;
         }
 
+        var zipCrypto = GetZipCryptoReader();
+        var index = -1;
         foreach (var entry in _archive.Entries)
         {
+            index++;
             ct.ThrowIfCancellationRequested();
             var info = Map(entry);
             if (info.Path.Length == 0 || !selector(info))
@@ -211,11 +250,33 @@ internal sealed class RandomAccessArchiveSource : ArchiveSource
             }
 
             var current = entry;
-            handler(info, () => OpenGuarded(current.OpenEntryStream));
+            var currentIndex = index;
+            handler(info, zipCrypto is not null && zipCrypto.Handles(currentIndex)
+                ? () => OpenGuarded(() => zipCrypto.OpenEntry(currentIndex))
+                : () => OpenGuarded(current.OpenEntryStream));
         }
     }
 
-    public override void Dispose() => _archive.Dispose();
+    /// <summary>ZIP with ZipCrypto entries and a non-ASCII password: see <see cref="ZipCryptoPassword"/>.</summary>
+    private ZipCryptoPassword? GetZipCryptoReader()
+    {
+        if (!_zipCryptoChecked)
+        {
+            _zipCryptoChecked = true;
+            if (_archive.Type == ArchiveType.Zip)
+            {
+                _zipCrypto = ZipCryptoPassword.TryCreate(ArchivePath, Password, _archive.Entries.Count());
+            }
+        }
+
+        return _zipCrypto;
+    }
+
+    public override void Dispose()
+    {
+        _zipCrypto?.Dispose();
+        _archive.Dispose();
+    }
 }
 
 /// <summary>
@@ -281,7 +342,10 @@ internal sealed class StreamArchiveSource : ArchiveSource
         {
             if (_containsTar)
             {
-                using var reader = OpenTarReader(file);
+                // The TAR reader runs on our own decompressor (not SharpCompress' auto-detected one) so
+                // that the end of the compressed stream can be verified below.
+                using var decompressed = OpenDecompressor(file);
+                using var reader = OpenTarReader(decompressed);
                 while (true)
                 {
                     bool moved;
@@ -307,6 +371,11 @@ internal sealed class StreamArchiveSource : ArchiveSource
                     }
 
                     handler(info, () => OpenGuarded(reader.OpenEntryStream));
+                }
+
+                if (readData)
+                {
+                    VerifyCompressedEnd(decompressed, ct);
                 }
 
                 return;
@@ -338,12 +407,36 @@ internal sealed class StreamArchiveSource : ArchiveSource
     private PositionTrackingStream OpenFile() =>
         new(new FileStream(ArchivePath, FileMode.Open, FileAccess.Read, FileShare.Read, StreamCopy.BufferSize));
 
-    private IReader OpenTarReader(Stream stream) =>
-        ReaderFactory.Open(stream, new ReaderOptions { LeaveStreamOpen = true, LookForHeader = false });
+    private static IReader OpenTarReader(Stream decompressed) =>
+        SharpCompress.Readers.Tar.TarReader.Open(decompressed, new ReaderOptions { LeaveStreamOpen = true, LookForHeader = false });
 
+    /// <summary>
+    /// Reads what is left after the last TAR entry (end-of-archive blocks and padding) so the decompressor
+    /// reaches the end of the compressed data and checks it. A file cut off after the last complete
+    /// entry is otherwise not noticed, because the TAR reader stops early.
+    /// </summary>
+    private void VerifyCompressedEnd(Stream decompressed, CancellationToken ct)
+    {
+        try
+        {
+            var buffer = new byte[StreamCopy.BufferSize];
+            while (decompressed.Read(buffer, 0, buffer.Length) > 0)
+            {
+                ct.ThrowIfCancellationRequested();
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            throw ArchiveErrors.Classify(ex, ArchivePath, encrypted: false, passwordSupplied: false);
+        }
+    }
+
+    // GZip: SharpZipLib's GZipInputStream checks the CRC-32 and length stored at the end of the file and
+    // reports a truncated file. System.IO.Compression.GZipStream silently returns the partial data.
+    // It also reads multi-member files (several .gz streams joined together).
     private Stream OpenDecompressor(Stream stream) => _compression switch
     {
-        ArchiveFormat.GZip => new SysGZipStream(stream, SysCompressionMode.Decompress, leaveOpen: true),
+        ArchiveFormat.GZip => new ICSharpCode.SharpZipLib.GZip.GZipInputStream(stream) { IsStreamOwner = false },
         ArchiveFormat.BZip2 => new BZip2Stream(stream, ScCompressionMode.Decompress, true),
         _ => new XZStream(stream),
     };

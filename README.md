@@ -26,7 +26,7 @@
 ZIPMASTER/
 ├── BUILD.cmd                         Double-click: build + test + publish + self-test + installer
 ├── ZIPMASTER.sln                     Visual Studio 2022 solution
-├── Directory.Build.props             Version 1.0.0, company, shared settings
+├── Directory.Build.props             Version 1.0.1, company, shared settings
 ├── src/
 │   ├── ZipMaster.Core/               Engine (cross-platform, no UI)
 │   │   ├── Archives/                 ArchiveCreator, ArchiveExtractor, ArchiveTester, ZipEditor, ArchiveSource, SourcePlanner

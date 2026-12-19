@@ -36,6 +36,36 @@ public static class PathSafety
     }
 
     /// <summary>
+    /// Checks an entry name exactly as it is stored in the archive, before <see cref="NormalizeEntryPath"/>
+    /// removes leading slashes for display. Absolute names ("/etc/passwd", "C:\Windows\...",
+    /// "\\server\share\...") and names that climb with ".." are never extracted, even though their
+    /// normalised form would land inside the destination folder.
+    /// </summary>
+    public static bool IsUnsafeArchiveKey(string? rawKey, out string reason)
+    {
+        reason = string.Empty;
+        if (string.IsNullOrEmpty(rawKey))
+        {
+            return false;
+        }
+
+        var key = rawKey.Replace('\\', '/');
+        if (key.StartsWith('/') || (key.Length >= 2 && key[1] == ':'))
+        {
+            reason = "the entry uses an absolute path";
+            return true;
+        }
+
+        if (key.Split('/').Any(segment => segment == ".."))
+        {
+            reason = "the entry tries to leave the destination folder using \"..\"";
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Resolves where an archive entry would be written and verifies the result stays inside
     /// <paramref name="destinationRoot"/>. Returns false (with a reason) for unsafe entries.
     /// </summary>

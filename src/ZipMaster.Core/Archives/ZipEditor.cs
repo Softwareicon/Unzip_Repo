@@ -325,7 +325,9 @@ internal static class ZipEditor
                 IoErrors.EnsureFreeSpace(Path.GetDirectoryName(archivePath)!, source.ArchiveLength / 2);
 
                 using var output = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, StreamCopy.BufferSize);
-                using (var zip = ZipWriterHelper.CreateOutput(output, level))
+                var zip = ZipWriterHelper.CreateOutput(output, level);
+                var completed = false;
+                try
                 {
                     var writtenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                     try
@@ -375,6 +377,18 @@ internal static class ZipEditor
                     }
 
                     zip.Finish();
+                    completed = true;
+                }
+                finally
+                {
+                    if (completed)
+                    {
+                        zip.Dispose();
+                    }
+                    else
+                    {
+                        ZipWriterHelper.Abandon(zip);
+                    }
                 }
 
                 output.Flush(flushToDisk: true);

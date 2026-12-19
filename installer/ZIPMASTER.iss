@@ -1,10 +1,10 @@
 ; ============================================================================
-;  ZIPMASTER 1.0.0 — Inno Setup script
+;  ZIPMASTER 1.0.1 — Inno Setup script
 ;  Build:  ISCC.exe installer\ZIPMASTER.iss   (after dotnet publish, see build\build.ps1)
 ; ============================================================================
 
 #define MyAppName "ZIPMASTER"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "ZIPMASTER Software"
 #define MyAppExeName "ZIPMASTER.exe"
 #define MyAppId "{{8F3C2A71-5D4B-4E9A-9C1F-2B7E6A1D4C90}"
@@ -20,7 +20,7 @@ AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 AppCopyright=Copyright (C) 2026 {#MyAppPublisher}
 AppComments=File compression and archive management
-VersionInfoVersion=1.0.0.0
+VersionInfoVersion=1.0.1.0
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoDescription={#MyAppName} Setup
 VersionInfoProductName={#MyAppName}

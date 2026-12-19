@@ -1,6 +1,6 @@
 # ZIPMASTER User Manual
 
-Version 1.0.0 · ZIPMASTER Software
+Version 1.0.1 · ZIPMASTER Software
 
 ZIPMASTER creates, opens, extracts and manages archives on Windows 10 and Windows 11. It works with ZIP, RAR, 7Z, TAR, GZ, BZ2 and XZ files. It protects ZIP archives with AES-256 encryption and blocks unsafe archive contents automatically.
 

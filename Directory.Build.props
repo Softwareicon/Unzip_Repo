@@ -1,10 +1,10 @@
 <Project>
   <!-- Shared settings for every project in the ZIPMASTER solution. -->
   <PropertyGroup>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
-    <InformationalVersion>1.0.0</InformationalVersion>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
+    <InformationalVersion>1.0.1</InformationalVersion>
     <Company>ZIPMASTER Software</Company>
     <Product>ZIPMASTER</Product>
     <Authors>ZIPMASTER Software</Authors>

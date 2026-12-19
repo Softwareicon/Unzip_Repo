@@ -52,7 +52,7 @@ def main():
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZIPMASTER User Manual</title><style>{CSS}</style></head>
 <body><header><div class="wrap"><img alt="" src="data:image/png;base64,{logo}"><div><h1>ZIPMASTER User Manual</h1>
-<p>Version 1.0.0 · ZIPMASTER Software</p></div></div></header>
+<p>Version 1.0.1 · ZIPMASTER Software</p></div></div></header>
 <div class="wrap"><main>{body}</main></div></body></html>
 """
     os.makedirs(os.path.dirname(TARGET), exist_ok=True)

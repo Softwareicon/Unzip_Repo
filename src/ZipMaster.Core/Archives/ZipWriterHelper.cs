@@ -1,3 +1,4 @@
+using System.Text;
 using ICSharpCode.SharpZipLib.Zip;
 using ZipMaster.Core.Models;
 using ZipMaster.Core.Utilities;
@@ -13,9 +14,33 @@ internal static class ZipWriterHelper
         {
             IsStreamOwner = false,
             UseZip64 = UseZip64.Dynamic,
+
+            // ZipCrypto keys are made from the password bytes. Fix them to UTF-8 so a password with
+            // non-ASCII characters (ä, é, ñ, हिंदी...) gives the same bytes on every PC, whatever its
+            // regional settings. ZipCryptoPassword reads such archives back with the same bytes.
+            ZipCryptoEncoding = Encoding.UTF8,
         };
         zip.SetLevel(level.ToDeflateLevel());
         return zip;
+    }
+
+    /// <summary>
+    /// Disposes a writer whose archive is being thrown away (cancelled or failed). Disposing a
+    /// <see cref="ZipOutputStream"/> in the middle of an entry makes SharpZipLib throw a "size was ...,
+    /// but ... was expected" <see cref="ZipException"/>, which would hide the real reason, such as
+    /// <see cref="OperationCanceledException"/> when the user pressed Cancel. The temporary archive is
+    /// deleted by the caller.
+    /// </summary>
+    public static void Abandon(ZipOutputStream zip)
+    {
+        try
+        {
+            zip.Dispose();
+        }
+        catch (Exception ex) when (ex is ZipException or IOException or ObjectDisposedException or InvalidOperationException)
+        {
+            // The archive is discarded; the original exception is the one that matters.
+        }
     }
 
     public static void WriteDirectory(ZipOutputStream zip, string entryName, DateTime modified)
